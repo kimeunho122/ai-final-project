@@ -24,6 +24,22 @@ def 읽기(경로):
         return []
     return 행들
 
+def 시간대_변환(원값):
+    if "~" not in 원값:
+        return None
+    parts = 원값.strip().split("~")
+    if len(parts) != 2:
+        return None
+    try:
+        h1, m1 = map(int, parts[0].strip().split(":"))
+        h2, m2 = map(int, parts[1].strip().split(":"))
+    except ValueError:
+        return None
+    t1 = h1 * 60 + m1
+    t2 = h2 * 60 + m2
+    if t2 < t1:
+        t2 += 24 * 60
+    return (t2 - t1) // 60
 
 def 정제(행들, 설정):
     """쓸 수 없는 행을 걸러 내고 (날짜, 분류, 수치) 목록으로 바꾼다."""
@@ -41,8 +57,10 @@ def 정제(행들, 설정):
         try:
             값 = int(원값)
         except ValueError:
-            버림["숫자가 아님"] += 1
-            continue
+            값 = 시간대_변환(원값)
+            if 값 is None:
+                버림["숫자가 아님"] += 1
+                continue
 
         if 값 < 0 or 값 >= 설정["최댓값"]:
             버림["범위 밖"] += 1
